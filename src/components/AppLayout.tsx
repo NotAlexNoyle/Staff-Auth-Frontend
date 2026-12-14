@@ -5,6 +5,8 @@ import {
   createSignal,
   For,
   type JSX,
+  onCleanup,
+  onMount,
   type ParentProps,
   Show,
   Suspense,
@@ -24,7 +26,18 @@ import Loader from "./Loader";
 function App(props: ParentProps) {
   const { t } = useI18n();
 
-  const { user } = useUser();
+  const { user, recheck } = useUser();
+  // The session outlives a deactivation, deletion or role change, so check the account again
+  onMount(() => {
+    window.addEventListener("focus", recheck);
+    document.addEventListener("visibilitychange", recheck);
+    const timer = setInterval(recheck, 60_000);
+    onCleanup(() => {
+      window.removeEventListener("focus", recheck);
+      document.removeEventListener("visibilitychange", recheck);
+      clearInterval(timer);
+    });
+  });
   const [isDrawerOpen, setDrawerOpen] = createSignal(false);
   const toggleDrawer = () => {
     if (window.matchMedia("(max-width: 64rem)").matches)
