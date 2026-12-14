@@ -14,9 +14,14 @@ function TotpSetup(props: { token: string }) {
   const totpData = createAsync(() => setupApi.totpSetup(props.token));
   const [code, setCode] = createSignal("");
   const [error, setError] = createSignal<string | null>(null);
+  const [invalid, setInvalid] = createSignal(false);
   const [fatalError, setFatalError] = createSignal<Error | null>(null);
 
   async function submit() {
+    if (!/^\d{6}$/.test(code())) {
+      setInvalid(true);
+      return;
+    }
     try {
       await setupApi.totpVerify(code(), props.token);
     } catch (err) {
@@ -58,6 +63,7 @@ function TotpSetup(props: { token: string }) {
       </div>
       <form
         class="w-full"
+        novalidate
         onSubmit={(e) => {
           e.preventDefault();
           submit();
@@ -70,17 +76,18 @@ function TotpSetup(props: { token: string }) {
           <input
             id="code"
             type="text"
-            class="input validator w-full"
+            class="input w-full"
+            classList={{ "input-error": invalid() }}
             placeholder={t("totp.code")}
             value={code()}
-            onInput={(e) => setCode(e.target.value)}
-            required
-            pattern="\d{6}"
-            title={t("totp.error.enterValidCode")}
+            onInput={(e) => {
+              setCode(e.target.value);
+              setInvalid(false);
+            }}
           />
-          <div class="validator-hint hidden">
-            {t("totp.error.enterValidCode")}
-          </div>
+          {invalid() && (
+            <p class="text-error mt-2">{t("totp.error.enterValidCode")}</p>
+          )}
           {error() && <p class="text-error mt-2">{error()}</p>}
           <button type="submit" class="btn btn-primary mt-4">
             {t("setup.continue")}

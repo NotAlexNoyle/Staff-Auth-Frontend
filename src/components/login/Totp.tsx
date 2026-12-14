@@ -10,9 +10,14 @@ export default function TotpComponent(props: { loginChallenge: string }) {
   const [code, setCode] = createSignal("");
   const [rememberMe, setRememberMe] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
+  const [invalid, setInvalid] = createSignal(false);
   const [fatalError, setFatalError] = createSignal<Error | null>(null);
 
   async function submit() {
+    if (!/^\d{6}$/.test(code())) {
+      setInvalid(true);
+      return;
+    }
     let redirectUrl: string;
     try {
       redirectUrl = await loginApi.totp(
@@ -43,6 +48,7 @@ export default function TotpComponent(props: { loginChallenge: string }) {
         <h1 class="text-2xl text-center font-bold">{t("totp.title")}</h1>
         <form
           class="w-full"
+          novalidate
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -55,17 +61,18 @@ export default function TotpComponent(props: { loginChallenge: string }) {
             <input
               id="code"
               type="text"
-              class="input validator w-full"
+              class="input w-full"
+              classList={{ "input-error": invalid() }}
               placeholder={t("totp.code")}
               value={code()}
-              onInput={(e) => setCode(e.target.value)}
-              required
-              pattern="\d{6}"
-              title={t("totp.error.enterValidCode")}
+              onInput={(e) => {
+                setCode(e.target.value);
+                setInvalid(false);
+              }}
             />
-            <div class="validator-hint hidden">
-              {t("totp.error.enterValidCode")}
-            </div>
+            {invalid() && (
+              <p class="text-error mt-2">{t("totp.error.enterValidCode")}</p>
+            )}
             <label class="label">
               <input
                 type="checkbox"
