@@ -62,10 +62,9 @@ function toAppError(err: unknown): AppError {
       err.status,
     );
   }
+  // fetch rejects with a TypeError on any network failure
   if (err instanceof TypeError) {
-    if (err.message.startsWith("NetworkError")) {
-      throw new AppError("local", "error.networkError", null);
-    }
+    throw new AppError("local", "error.networkError", null);
   }
   throw new AppError("fatal", "error.unknownError", null);
 }
