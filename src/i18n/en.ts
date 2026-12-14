@@ -174,6 +174,12 @@ export const dict = {
   logout: {
     loggedOut: "Logged out",
     logBackIn: "Log back in",
+    loading: "Signing you out…",
+    error: {
+      noChallenge: "No logout challenge was provided",
+      invalidChallenge: "An invalid logout challenge was provided",
+      challengeUsed: "This logout challenge has already been used",
+    },
   },
   error: {
     unknownError: "Unknown error",
