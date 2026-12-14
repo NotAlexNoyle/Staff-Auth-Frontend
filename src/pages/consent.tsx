@@ -1,9 +1,17 @@
 import { createAsync, useSearchParams } from "@solidjs/router";
-import { createEffect, For, Show, Suspense } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  For,
+  Show,
+  Suspense,
+  untrack,
+} from "solid-js";
 import Loader from "../components/Loader";
 import type { TranslationKey } from "../contexts/I18nContext";
 import { consentApi } from "../lib/consent";
 import { useI18n } from "../providers/I18nProvider";
+import { AppError } from "../types/api";
 import { getConsentData } from "./consent.data";
 
 const scopeMap = new Map<string, TranslationKey>([
@@ -18,16 +26,44 @@ export default function ConsentPage() {
   const consentData = createAsync(() =>
     getConsentData(params.consent_challenge),
   );
+  const [sending, setSending] = createSignal(false);
+  const [error, setError] = createSignal<string | null>(null);
+  const [fatalError, setFatalError] = createSignal<Error | null>(null);
+  // Fatal errors go to the error page
+  createEffect(() => {
+    const err = fatalError();
+    if (err) throw err;
+  });
+
   createEffect(() => {
     const data = consentData();
     if (!data) return;
     if (data.skip) {
-      consent(true, params.consent_challenge as string);
+      // Untracked, so a failed answer does not run this again and send another
+      untrack(() => consent(true, params.consent_challenge as string));
     }
   });
 
   async function consent(consent: boolean, consentChallenge: string) {
-    const redirectUrl = await consentApi.consent(consent, consentChallenge);
+    // One answer per challenge: a second one would find it used and fail the sign-in
+    if (sending()) return;
+    setSending(true);
+    setError(null);
+    let redirectUrl: string;
+    try {
+      redirectUrl = await consentApi.consent(consent, consentChallenge);
+    } catch (err) {
+      setSending(false);
+      // Retryable errors are shown with the buttons; without buttons (skip), on the error page
+      if (
+        err instanceof AppError &&
+        err.kind === "local" &&
+        !consentData()?.skip
+      )
+        setError(t(err.message));
+      else setFatalError(err as Error);
+      return;
+    }
     window.location.href = redirectUrl;
   }
 
@@ -60,8 +96,12 @@ export default function ConsentPage() {
                   </For>
                 </ul>
                 <div class="w-full py-2 flex flex-col gap-2">
+                  <Show when={error()}>
+                    <p class="text-error">{error()}</p>
+                  </Show>
                   <button
                     type="button"
+                    disabled={sending()}
                     onClick={() =>
                       consent(true, params.consent_challenge as string)
                     }
@@ -71,6 +111,7 @@ export default function ConsentPage() {
                   </button>
                   <button
                     type="button"
+                    disabled={sending()}
                     onClick={() =>
                       consent(false, params.consent_challenge as string)
                     }
