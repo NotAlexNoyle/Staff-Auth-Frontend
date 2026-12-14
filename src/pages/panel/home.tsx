@@ -52,7 +52,8 @@ export default function HomePage() {
       <div class="grid gap-6 w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         <For each={applications()}>
           {(app) => (
-            <a href={app.link} target="_blank" rel="noopener noreferrer">
+            // No "noreferrer": apps may start a sign-in only when the link comes from this panel
+            <a href={app.link} target="_blank" rel="noopener">
               <div class="card bg-base-200 hover:bg-base-300 transition-colors border-2 border-base-300 shadow-2xl">
                 <div class="card-body flex items-center justify-center">
                   <img
