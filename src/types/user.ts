@@ -1,6 +1,5 @@
 export type UserData = {
   id: number;
-  uuid: string;
   username?: string;
   email?: string;
   role: Role;
@@ -13,7 +12,6 @@ export type UpdateUserData = {
   id: number;
   email?: string;
   role?: Role;
-  minecraftUuid?: string;
   deactivated?: boolean;
 };
 

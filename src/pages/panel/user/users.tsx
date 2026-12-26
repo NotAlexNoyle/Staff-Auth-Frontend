@@ -149,7 +149,7 @@ function Users(props: { userDialogRef: UserDialogRef | undefined }) {
                     <div
                       class="tooltip"
                       data-tip={
-                        user?.uuid.toString() === authUser.user()?.sub
+                        user?.minecraftUuid === authUser.user()?.sub
                           ? t("panel.users.error.deactivateSelf")
                           : user.deactivated
                             ? t("panel.users.reactivateUser")
@@ -161,7 +161,7 @@ function Users(props: { userDialogRef: UserDialogRef | undefined }) {
                         type="button"
                         onClick={() => deactivateUser(user, !user.deactivated)}
                         disabled={
-                          user?.uuid.toString() === authUser.user()?.sub ||
+                          user?.minecraftUuid === authUser.user()?.sub ||
                           modifying()
                         }
                       >
@@ -204,7 +204,7 @@ function Users(props: { userDialogRef: UserDialogRef | undefined }) {
                     <div
                       class="tooltip"
                       data-tip={
-                        user.uuid.toString() === authUser.user()?.sub
+                        user.minecraftUuid === authUser.user()?.sub
                           ? t("panel.users.error.deleteSelf")
                           : t("panel.users.deleteUser")
                       }
@@ -228,7 +228,7 @@ function Users(props: { userDialogRef: UserDialogRef | undefined }) {
                           )
                         }
                         disabled={
-                          user?.uuid.toString() === authUser.user()?.sub ||
+                          user?.minecraftUuid === authUser.user()?.sub ||
                           modifying()
                         }
                       >

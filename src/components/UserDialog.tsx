@@ -84,7 +84,6 @@ function UserDialog(props: {
         id: user()?.id as number,
         email: email(),
         role: role(),
-        minecraftUuid: minecraftUuid(),
       });
       revalidate("users");
     });
@@ -150,6 +149,7 @@ function UserDialog(props: {
             placeholder={t("panel.users.minecraftUuid")}
             value={minecraftUuid()}
             onInput={(e) => setMinecraftUuid(e.target.value)}
+            disabled={!!props.userId()}
             required
             pattern="^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$"
             title={t("panel.users.error.enterValidUuid")}
