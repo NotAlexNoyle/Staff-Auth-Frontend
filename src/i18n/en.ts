@@ -173,8 +173,7 @@ export const dict = {
   },
   logout: {
     loggedOut: "Logged out",
-    explanation:
-      "You are signed out of Staff-Auth and of the TrueOG apps that use it (Gitea and WeKan).",
+    explanation: "You are signed out of Staff-Auth and every app that uses it.",
     logBackIn: "Log back in",
     loading: "Signing you out…",
     error: {
